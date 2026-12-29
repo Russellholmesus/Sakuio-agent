@@ -1,9 +1,8 @@
 # Windows PowerShell installation script for Sakuio Agent
 #
-# WARNING (no-remote-control fork): this installer downloads the OFFICIAL
-# upstream agent binary, which includes remote control and self-update.
-# To deploy this fork, build from source instead:
-#   cargo build --release -p sakuio-agent
+# No-remote-control fork (Russellholmesus/Sakuio-agent): downloads this
+# fork's release binary, which has no terminal / file / shell / exec and
+# no self-update. Upstream: Russellholmesus/Sakuio-agent.
 
 # Logging functions with colors
 function Log-Info { param([string]$Message) Write-Host "$Message" -ForegroundColor Cyan }
@@ -293,7 +292,7 @@ if ($InstallVersion -ne "") {
     $versionToInstall = $InstallVersion
 }
 else {
-    $ApiUrl = "https://api.github.com/repos/sakuio-monitor/Sakuio-agent/releases/latest"
+    $ApiUrl = "https://api.github.com/repos/Russellholmesus/Sakuio-agent/releases/latest"
     try {
         Log-Step "Fetching latest release version from GitHub API..."
         $release = Invoke-RestMethod -Uri $ApiUrl -UseBasicParsing
@@ -308,7 +307,7 @@ else {
 Log-Success "Installing Sakuio Agent version: $versionToInstall"
 
 # Construct download URL
-$DownloadUrl = if ($GitHubProxy) { "$GitHubProxy/https://github.com/sakuio-monitor/Sakuio-agent/releases/download/$versionToInstall/$BinaryName" } else { "https://github.com/sakuio-monitor/Sakuio-agent/releases/download/$versionToInstall/$BinaryName" }
+$DownloadUrl = if ($GitHubProxy) { "$GitHubProxy/https://github.com/Russellholmesus/Sakuio-agent/releases/download/$versionToInstall/$BinaryName" } else { "https://github.com/Russellholmesus/Sakuio-agent/releases/download/$versionToInstall/$BinaryName" }
 
 # Download and install
 New-Item -ItemType Directory -Path $InstallDir -Force | Out-Null

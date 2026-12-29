@@ -1,5 +1,7 @@
 # Sakuio Agent
 
+> **No-remote-control fork** of [sakuio-monitor/Sakuio-agent](https://github.com/sakuio-monitor/Sakuio-agent): terminal / file / shell / exec and self-update are removed from the source; capabilities are telemetry, basic info and ping only. Online install below downloads this fork's releases.
+
 Cross-platform monitoring agent (Linux, macOS, Windows, BSD). Uses **SakuLink** over a pluggable board transport; the default build uses WebSocket only in `sakuio-agent-ws`.
 
 ## 构建 / 运行
@@ -51,7 +53,7 @@ sakuio-agent-3    /opt/sakuio-agent-3
 也可以显式指定：
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/sakuio-monitor/Sakuio-agent/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/Russellholmesus/Sakuio-agent/main/install.sh \
   | sudo bash -s -- -e wss://panel-b.example.com -t <token> --name sakuio-agent-b
 ```
 
@@ -68,7 +70,7 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -e wss://panel-b.example.co
 脚本是 POSIX `sh`，Alpine 自带 `sh` 和 `curl` 即可直接安装，不需要 bash：
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/sakuio-monitor/Sakuio-agent/main/install.sh \
+curl -fsSL https://raw.githubusercontent.com/Russellholmesus/Sakuio-agent/main/install.sh \
   | sudo sh -s -- -e wss://panel.example.com -t <token>
 ```
 

@@ -51,7 +51,7 @@ jobs:
       # 这里检出主仓库并软链到上一级目录以满足路径解析。
       - uses: actions/checkout@v4
         with:
-          repository: sakuio-monitor/Sakuio
+          repository: Russellholmesus/Sakuio
           ref: main
           path: sakuio
       - name: Link path dependencies
@@ -122,7 +122,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          repository: sakuio-monitor/Sakuio
+          repository: Russellholmesus/Sakuio
           ref: main
           path: sakuio
       - name: Build on FreeBSD

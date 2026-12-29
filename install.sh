@@ -1,13 +1,12 @@
 #!/bin/sh
-# WARNING (no-remote-control fork): this installer downloads the OFFICIAL
-# upstream agent binary, which includes remote control and self-update.
-# To deploy this fork, build from source instead:
-#   cargo build --release -p sakuio-agent
+# No-remote-control fork (Russellholmesus/Sakuio-agent): downloads this
+# fork's release binary, which has no terminal / file / shell / exec and
+# no self-update. Upstream: Russellholmesus/Sakuio-agent.
 # Sakuio agent one-line installer.
 # Sakuio agent 一键安装脚本。
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/sakuio-monitor/Sakuio-agent/main/install.sh \
+#   curl -fsSL https://raw.githubusercontent.com/Russellholmesus/Sakuio-agent/main/install.sh \
 #     | sudo sh -s -- -e wss://panel.example.com -t <node-token> [options...]
 #
 # Options:
@@ -169,7 +168,7 @@ GITHUB_BASE="$(github_base "${GITHUB_PROXY:-}")"
 
 # ---- resolve latest version when not pinned ----
 if [ -z "$AGENT_VERSION" ]; then
-  LATEST_URL="${GITHUB_BASE}/sakuio-monitor/Sakuio-agent/releases/latest"
+  LATEST_URL="${GITHUB_BASE}/Russellholmesus/Sakuio-agent/releases/latest"
   if command -v curl >/dev/null 2>&1; then
     AGENT_VERSION="$(curl -fsSL -o /dev/null -w '%{url_effective}' "$LATEST_URL" | sed 's|.*/tag/v||')"
   else
@@ -182,7 +181,7 @@ if [ -z "$AGENT_VERSION" ]; then
     # Some mirrors do not expose /releases/latest redirects; use the API.
     if command -v curl >/dev/null 2>&1; then
       AGENT_VERSION="$(curl -fsSL -H 'Accept: application/vnd.github+json' \
-        https://api.github.com/repos/sakuio-monitor/Sakuio-agent/releases/latest \
+        https://api.github.com/repos/Russellholmesus/Sakuio-agent/releases/latest \
         2>/dev/null | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([^"]*\)".*/\1/p' | head -1)"
     fi
   fi
@@ -192,7 +191,7 @@ if [ -z "$AGENT_VERSION" ]; then
 fi
 
 ASSET="sakuio-agent-${OS}-${ARCH}"
-DOWNLOAD_URL="${GITHUB_BASE}/sakuio-monitor/Sakuio-agent/releases/download/v${AGENT_VERSION}/${ASSET}"
+DOWNLOAD_URL="${GITHUB_BASE}/Russellholmesus/Sakuio-agent/releases/download/v${AGENT_VERSION}/${ASSET}"
 
 echo "==> downloading ${DOWNLOAD_URL}"
 mkdir -p "$INSTALL_DIR"
