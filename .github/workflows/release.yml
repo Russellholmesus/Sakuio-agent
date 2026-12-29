@@ -37,8 +37,8 @@ jobs:
           # MIPS：Rust 上游已移除 mips 预编译 std（新版 rustup 对旧通道也拒绝下载），
           # 且 zig 不支持 MIPS，暂不提供，见 docs/CICD.md。
           # ---- macOS（原生工具链交叉两个架构）----
-          - { os: macos-15, target: aarch64-apple-darwin, asset: sakuio-agent-darwin-arm64, zig: false }
-          - { os: macos-15, target: x86_64-apple-darwin, asset: sakuio-agent-darwin-amd64, zig: false }
+          - { os: macos-15-intel, target: aarch64-apple-darwin, asset: sakuio-agent-darwin-arm64, zig: false }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, asset: sakuio-agent-darwin-amd64, zig: false }
           # ---- Windows（MSVC 原生交叉）----
           - { os: windows-2022, target: x86_64-pc-windows-msvc, asset: sakuio-agent-windows-amd64.exe, zig: false }
           - { os: windows-2022, target: i686-pc-windows-msvc, asset: sakuio-agent-windows-386.exe, zig: false }
