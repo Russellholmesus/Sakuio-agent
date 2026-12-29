@@ -1,7 +1,7 @@
 #!/bin/sh
 # No-remote-control fork (Russellholmesus/Sakuio-agent): downloads this
 # fork's release binary, which has no terminal / file / shell / exec and
-# no self-update. Upstream: Russellholmesus/Sakuio-agent.
+# no self-update. Upstream: sakuio-monitor/Sakuio-agent.
 # Sakuio agent one-line installer.
 # Sakuio agent 一键安装脚本。
 #

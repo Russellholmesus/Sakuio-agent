@@ -2,7 +2,7 @@
 #
 # No-remote-control fork (Russellholmesus/Sakuio-agent): downloads this
 # fork's release binary, which has no terminal / file / shell / exec and
-# no self-update. Upstream: Russellholmesus/Sakuio-agent.
+# no self-update. Upstream: sakuio-monitor/Sakuio-agent.
 
 # Logging functions with colors
 function Log-Info { param([string]$Message) Write-Host "$Message" -ForegroundColor Cyan }
