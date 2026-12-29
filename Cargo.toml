@@ -3,7 +3,6 @@ resolver = "2"
 members = [
     "crates/sakuio-agent-collect",
     "crates/sakuio-agent-ws",
-    "crates/sakuio-agent-remote",
     "crates/sakuio-agent-core",
     "crates/sakuio-agent",
 ]

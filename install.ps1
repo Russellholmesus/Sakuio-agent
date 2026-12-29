@@ -1,4 +1,9 @@
 # Windows PowerShell installation script for Sakuio Agent
+#
+# WARNING (no-remote-control fork): this installer downloads the OFFICIAL
+# upstream agent binary, which includes remote control and self-update.
+# To deploy this fork, build from source instead:
+#   cargo build --release -p sakuio-agent
 
 # Logging functions with colors
 function Log-Info { param([string]$Message) Write-Host "$Message" -ForegroundColor Cyan }

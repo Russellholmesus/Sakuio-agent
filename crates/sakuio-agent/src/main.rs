@@ -1,6 +1,5 @@
 use clap::Parser;
 use sakuio_agent_core::{AgentConfig, AgentRunner};
-use sakuio_agent_remote::ws_base;
 use sakuio_agent_ws::WsBoardTransport;
 use std::{path::PathBuf, sync::Arc, time::Duration};
 use tracing_subscriber::EnvFilter;
@@ -27,25 +26,39 @@ struct Cli {
     state: PathBuf,
 
     /// Telemetry collect and report interval in seconds.
-    #[arg(long, short = 'i', env = "SAKUIO_AGENT_INTERVAL", default_value_t = 3.0)]
+    #[arg(
+        long,
+        short = 'i',
+        env = "SAKUIO_AGENT_INTERVAL",
+        default_value_t = 3.0
+    )]
     interval: f64,
 
     /// Reconnect interval in seconds after the board session drops.
-    #[arg(long, short = 'c', env = "SAKUIO_AGENT_RECONNECT_INTERVAL", default_value_t = 5)]
+    #[arg(
+        long,
+        short = 'c',
+        env = "SAKUIO_AGENT_RECONNECT_INTERVAL",
+        default_value_t = 5
+    )]
     reconnect_interval: u64,
 
     /// Interval in minutes for re-reporting basic host info.
     #[arg(long, env = "SAKUIO_AGENT_INFO_REPORT_INTERVAL", default_value_t = 5)]
     info_report_interval: u64,
 
-    /// Disable remote control capabilities (terminal / file / shell / exec).
-    /// 禁用远程控制能力（终端 / 文件 / shell / exec）。
+    /// Accepted for install-command compatibility only: this build has no
+    /// remote control capability (terminal / file / shell / exec) at all.
+    /// 仅为兼容安装命令保留：本构建根本没有远程控制能力，此参数无作用。
     #[arg(long)]
+    #[allow(dead_code)]
     disable_remote_control: bool,
 
-    /// Disable built-in auto update (reserved; current builds do not self-update).
-    /// 禁用自动更新（预留；当前版本尚未内置自更新）。
+    /// Accepted for install-command compatibility only: this build has no
+    /// self-update mechanism at all.
+    /// 仅为兼容安装命令保留：本构建根本没有自更新机制，此参数无作用。
     #[arg(long)]
+    #[allow(dead_code)]
     disable_auto_update: bool,
 
     /// Skip TLS certificate verification for wss:// endpoints (self-signed setups).
@@ -87,6 +100,25 @@ struct Cli {
     /// 网络统计月重置日（1-31）。
     #[arg(long)]
     monthly_reset_day: Option<u32>,
+}
+
+/// Derives the `ws(s)://host[:port]` base from the `-e` endpoint argument.
+/// Tolerates legacy values that still carry a path (e.g. `ws://host/api/agent/link`).
+/// 从 `-e` 参数推导 `ws(s)://host[:port]` base；兼容旧配置携带路径的写法。
+fn ws_base(endpoint: &str) -> anyhow::Result<String> {
+    let trimmed = endpoint.trim();
+    let (scheme, rest) = if let Some(r) = trimmed.strip_prefix("wss://") {
+        ("wss", r)
+    } else if let Some(r) = trimmed.strip_prefix("ws://") {
+        ("ws", r)
+    } else {
+        anyhow::bail!("endpoint must start with ws:// or wss://");
+    };
+    let authority = rest.split(['/', '?']).next().unwrap_or("");
+    if authority.is_empty() {
+        anyhow::bail!("endpoint host must not be empty");
+    }
+    Ok(format!("{scheme}://{authority}"))
 }
 
 /// Reads the persisted server-assigned token from the state file, if any.
@@ -184,28 +216,6 @@ async fn main() -> anyhow::Result<()> {
     let mut first_attempt = true;
     let mut attempt: u64 = 0;
 
-    // 自动更新：每 6 小时检查一次；面板断开连接的轮次跳过。
-    // 安装成功后退出进程（退出码 42），由服务管理器（systemd / nssm）拉起新版本。
-    // 链路快照（存活状态 + 兼容区间）由会话循环写入、更新循环读取。
-    // 仅 release 构建启动更新循环；debug 构建下不启动。
-    // 注意：watch 的所有 Sender 都 drop 后 `changed()` 会立即返回，
-    // 必须保活 sender，否则重连循环会被 restart 分支空转打断。
-    let link_state_slot = Arc::new(std::sync::RwLock::new(Default::default()));
-    let (restart_tx, mut restart_rx) = tokio::sync::watch::channel(false);
-    let _keep_restart_tx = if !cli.disable_auto_update && !cfg!(debug_assertions) {
-        tokio::spawn(sakuio_agent_core::run_update_loop(
-            VERSION.to_string(),
-            None,
-            Arc::clone(&link_state_slot),
-            move || {
-                let _ = restart_tx.send(true);
-            },
-        ));
-        None
-    } else {
-        Some(restart_tx)
-    };
-
     loop {
         if !first_attempt {
             // Auto discovery may have replaced the token while running.
@@ -221,40 +231,24 @@ async fn main() -> anyhow::Result<()> {
         let config = AgentConfig {
             node_token: token.clone(),
             agent_version: VERSION.to_string(),
-            endpoint_base: endpoint_base.clone(),
-            link_state_slot: Arc::clone(&link_state_slot),
             telemetry_interval: Duration::from_secs_f64(cli.interval),
             info_report_interval: Duration::from_secs(cli.info_report_interval.max(1) * 60),
             max_pending_batches: 8,
             state_path: Some(cli.state.to_string_lossy().to_string()),
-            disable_remote_control: cli.disable_remote_control,
         };
         let runner = AgentRunner::new(transport.clone(), config);
         let started = std::time::Instant::now();
-        tokio::select! {
-            result = runner.run() => {
-                match result {
-                    Ok(()) => tracing::info!(
-                        uptime_secs = started.elapsed().as_secs(),
-                        "board session ended"
-                    ),
-                    Err(e) => tracing::warn!(
-                        error = %e,
-                        uptime_secs = started.elapsed().as_secs(),
-                        "board connection lost"
-                    ),
-                }
-            }
-            _ = restart_rx.changed() => {
-                if *restart_rx.borrow() {
-                    tracing::info!("update installed; exiting for service manager restart");
-                    std::process::exit(sakuio_agent_core::RESTART_EXIT_CODE);
-                }
-            }
+        match runner.run().await {
+            Ok(()) => tracing::info!(
+                uptime_secs = started.elapsed().as_secs(),
+                "board session ended"
+            ),
+            Err(e) => tracing::warn!(
+                error = %e,
+                uptime_secs = started.elapsed().as_secs(),
+                "board connection lost"
+            ),
         }
-        // A cycle that ran for a while counts as a healthy connection;
-        // consecutive short-lived failures bump the retry attempt counter.
-        // 持续了一段时间的会话视为一次健康连接；短暂即失败的轮次累计重试次数。
         if started.elapsed() >= Duration::from_secs(30) {
             attempt = 0;
         }

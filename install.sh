@@ -1,4 +1,8 @@
 #!/bin/sh
+# WARNING (no-remote-control fork): this installer downloads the OFFICIAL
+# upstream agent binary, which includes remote control and self-update.
+# To deploy this fork, build from source instead:
+#   cargo build --release -p sakuio-agent
 # Sakuio agent one-line installer.
 # Sakuio agent 一键安装脚本。
 #
@@ -9,8 +13,8 @@
 # Options:
 #   -e, --endpoint URL            Board base URL, ws(s)://host[:port] (required)
 #   -t, --token TOKEN             Node token (or auto-discovery key) (required)
-#       --disable-remote-control  Disable terminal / file / shell / exec
-#       --disable-auto-update     Disable built-in auto update (reserved)
+#       --disable-remote-control  No-op (this build has no remote control)
+#       --disable-auto-update     No-op (this build has no self-update)
 #       --insecure                Skip TLS certificate verification
 #       --include-buffer-memory   Include buffer/cache memory in usage
 #       --ip-from-nic             Prefer NIC address as the reported IP

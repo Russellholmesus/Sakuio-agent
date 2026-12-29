@@ -10,12 +10,9 @@ anyhow.workspace = true
 chrono.workspace = true
 cbor4ii.workspace = true
 sakuio-agent-collect = { path = "../sakuio-agent-collect" }
-sakuio-agent-remote = { path = "../sakuio-agent-remote" }
 sakuio-board.workspace = true
 sakuio-protocol.workspace = true
 serde_json.workspace = true
 serde.workspace = true
-sha2 = "0.10"
 tokio.workspace = true
 tracing.workspace = true
-ureq.workspace = true

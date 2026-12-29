@@ -27,7 +27,8 @@ cargo run -p sakuio-agent
 
 - `-e, --endpoint` 中控 WebSocket 地址
 - `-t, --token`（别名 `--auto-discovery`）节点 token
-- `--disable-remote-control` 禁用远程控制（终端 / 文件 / Shell / Exec）
+- `--disable-remote-control` 兼容保留、无作用：本构建没有远程控制能力（终端 / 文件 / Shell / Exec 均已移除）
+- `--disable-auto-update` 兼容保留、无作用：本构建没有自更新机制
 - `--insecure` 跳过 TLS 证书校验
 - `--include-buffer-memory` 内存统计包含缓冲区 / 缓存
 - `--ip-from-nic` 优先从网卡获取 IP
